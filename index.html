@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Banc bi - Vote en ligne</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Inter:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <p class="eyebrow">Scrutin</p>
+      <h1>Banc bi</h1>
+      <p class="sub">Choisissez entre Pape Moussa Niang et Diagne Sy Mbengue. Un seul vote par adresse email.</p>
+    </div>
+    <div class="status">
+      <span id="pill" class="pill"><span class="dot"></span><span id="pillText">Vote ouvert</span></span>
+      <span class="total"><b id="total">0</b> vote<span id="plural"></span></span>
+    </div>
+  </header>
+
+  <section class="panel" id="votePanel" aria-labelledby="voteTitle">
+    <h2 id="voteTitle">Votre bulletin</h2>
+
+    <form id="formStart" novalidate>
+      <div class="stack">
+        <fieldset class="choices">
+          <legend>1. Choisissez votre candidat</legend>
+          <label class="cand a">
+            <input type="radio" name="choice" value="pape" id="c-pape">
+            <span class="mono" aria-hidden="true">PN</span>
+            <span class="cname">Pape Moussa Niang</span>
+            <span class="box" aria-hidden="true"></span>
+          </label>
+          <label class="cand b">
+            <input type="radio" name="choice" value="diagne" id="c-diagne">
+            <span class="mono" aria-hidden="true">DM</span>
+            <span class="cname">Diagne Sy Mbengue</span>
+            <span class="box" aria-hidden="true"></span>
+          </label>
+        </fieldset>
+        <label class="field" for="email">
+          2. Votre adresse email
+          <input type="email" id="email" autocomplete="email" inputmode="email" placeholder="nom@exemple.com">
+          <span class="hint">Un seul vote par adresse email. L'email n'est jamais affiché.</span>
+        </label>
+        <p class="fine">Un vote est définitif. Vous ne pourrez plus le modifier.</p>
+        <p id="msgStart" class="msg err" role="alert" hidden></p>
+        <div class="actions"><button type="submit" id="btnSend">Voter</button></div>
+      </div>
+    </form>
+
+    <div id="doneBox" class="done" hidden>
+      <strong>Vote enregistré</strong>
+      <p class="msg ok">Merci d'avoir voté. Les résultats se mettent à jour ci-dessous.</p>
+    </div>
+    <p id="alreadyMsg" class="msg err" hidden>Cette adresse email a déjà voté.</p>
+    <p id="closedMsg" class="msg err" hidden>Le vote est clos. Il n'est plus possible de voter.</p>
+  </section>
+
+  <section class="panel" aria-labelledby="resTitle">
+    <h2 id="resTitle">Résultats en direct</h2>
+    <p class="step" id="loadNote">Chargement des résultats…</p>
+    <div class="bar" role="img" aria-label="Répartition des votes"><i class="sa" id="barA"></i><i class="sb" id="barB"></i></div>
+    <div class="rows">
+      <div class="row"><span class="n"><span class="sw a"></span>Pape Moussa Niang</span><span class="v"><span id="nA">0</span><small id="pA">0 %</small></span></div>
+      <div class="row"><span class="n"><span class="sw b"></span>Diagne Sy Mbengue</span><span class="v"><span id="nB">0</span><small id="pB">0 %</small></span></div>
+    </div>
+    <p class="final" id="final" hidden></p>
+    <p class="fine" id="empty">Aucun vote enregistré pour l'instant.</p>
+  </section>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.min.js"></script>
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
