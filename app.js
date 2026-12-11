@@ -50,8 +50,8 @@
     $("barA").style.width = (t ? (counts.pape / t) * 100 : 0) + "%";
     $("barB").style.width = (t ? (counts.diagne / t) * 100 : 0) + "%";
     show($("empty"), t === 0);
-    $("rowA").classList.toggle("lead", t > 0 && counts.pape > counts.diagne);
-    $("rowB").classList.toggle("lead", t > 0 && counts.diagne > counts.pape);
+    if ($("rowA")) $("rowA").classList.toggle("leading", t > 0 && counts.pape > counts.diagne);
+    if ($("rowB")) $("rowB").classList.toggle("leading", t > 0 && counts.diagne > counts.pape);
     $("pill").classList.toggle("closed", !isOpen);
     $("pillText").textContent = isOpen ? "Vote ouvert" : "Vote clos";
     var f = $("final");

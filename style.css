@@ -147,10 +147,10 @@ input[type="tel"], input[type="text"], input[type="email"] { font: inherit; font
 .bar i { display: block; height: 100%; width: 0; transition: width .5s ease; }
 .bar .sa { background: var(--a); } .bar .sb { background: var(--b); }
 .rows { display: grid; gap: 12px; }
-.row { display: grid; grid-template-columns: 1fr auto; gap: 2px 16px; align-items: baseline; }
+.row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 16px; align-items: center; }
 .row .n { font-weight: 600; min-width: 0; overflow-wrap: anywhere; }
-.row .v { font-variant-numeric: tabular-nums; font-weight: 700; font-size: 18px; }
-.row .v small { color: var(--muted); font-weight: 400; margin-left: 6px; font-size: 14px; }
+.row .v { font-variant-numeric: tabular-nums; font-weight: 700; font-size: 18px; white-space: nowrap; display: flex; align-items: baseline; gap: 8px; }
+.row .v small { color: var(--ink); font-weight: 700; margin-left: 0; font-size: 16px; }
 .sw { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 8px; }
 .sw.a { background: var(--a); } .sw.b { background: var(--b); }
 .final { font-family: var(--font-display); font-weight: 700; font-size: 20px; }
@@ -186,7 +186,7 @@ input[type="tel"], input[type="text"], input[type="email"] { font: inherit; font
 .btn.line { background: transparent; border-color: var(--line); color: var(--ink); }
 .btn.sm { padding: 10px 16px; min-height: 44px; font-size: 15px; }
 .copied { font-size: 13px; color: var(--ok); min-height: 1.2em; text-align: center; }
-.row.lead .n::after { content: "En tête"; display: inline-block; white-space: nowrap; margin-left: 8px; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; padding: 3px 8px; border-radius: 999px; background: var(--gold); color: #1a1405; font-weight: 700; vertical-align: middle; }
+.row.leading .n::after { content: "En tête"; display: block; width: fit-content; white-space: nowrap; margin: 6px 0 0; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; padding: 3px 8px; border-radius: 999px; background: var(--gold); color: #1a1405; font-weight: 700; vertical-align: middle; }
 .live { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); }
 .live::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--danger); animation: pulse 1.6s infinite; }
 @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(180, 35, 24, .5); } 70% { box-shadow: 0 0 0 8px rgba(180, 35, 24, 0); } 100% { box-shadow: 0 0 0 0 rgba(180, 35, 24, 0); } }
