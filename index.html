@@ -2,79 +2,174 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Banc bi - Vote en ligne</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Banc bi Tivaouane - Vote en ligne</title>
+<meta name="description" content="Votez en ligne pour Banc bi Tivaouane : Pape Moussa Niang ou Diagne Sy Mbengue. Résultats en direct.">
+<meta name="theme-color" content="#0e2a5a">
+<link rel="icon" type="image/jpeg" href="favicon.jpg">
+<link rel="apple-touch-icon" href="logo.jpg">
+<link rel="manifest" href="manifest.json">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Inter:wght@400;500;600&display=swap">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<div class="wrap">
-  <header>
-    <div>
-      <p class="eyebrow">Scrutin</p>
-      <h1>Banc bi</h1>
-      <p class="sub">Choisissez entre Pape Moussa Niang et Diagne Sy Mbengue. Un seul vote par adresse email.</p>
-    </div>
-    <div class="status">
-      <span id="pill" class="pill"><span class="dot"></span><span id="pillText">Vote ouvert</span></span>
-      <span class="total"><b id="total">0</b> vote<span id="plural"></span></span>
-    </div>
-  </header>
 
-  <section class="panel" id="votePanel" aria-labelledby="voteTitle">
-    <h2 id="voteTitle">Votre bulletin</h2>
+<header class="topbar" id="top">
+  <div class="topbar-in">
+    <a class="brand" href="#accueil" aria-label="Banc bi Tivaouane, accueil">
+      <img src="logo.jpg" alt="" width="44" height="44">
+      <span class="brand-name">Banc bi <small>Tivaouane</small></span>
+    </a>
+    <div class="tools">
+      <button class="icon-btn" id="themeBtn" type="button" aria-label="Changer entre thème clair et sombre" title="Thème clair / sombre">&#9680;</button>
+    <button class="menu-btn" id="menuBtn" type="button" aria-expanded="false" aria-controls="nav">
+      <span class="sr">Menu</span><span class="bars" aria-hidden="true"></span>
+    </button>
+    </div>
+    <nav class="nav" id="nav" aria-label="Navigation principale">
+      <a href="#accueil">Accueil</a>
+      <a href="#vote">Espace vote</a>
+      <a href="#resultats">Résultats</a>
+      <a href="#comment">Comment voter</a>
+    </nav>
+  </div>
+</header>
 
-    <form id="formStart" novalidate>
-      <div class="stack">
-        <fieldset class="choices">
-          <legend>1. Choisissez votre candidat</legend>
-          <label class="cand a">
-            <input type="radio" name="choice" value="pape" id="c-pape">
-            <span class="mono" aria-hidden="true">PN</span>
-            <span class="cname">Pape Moussa Niang</span>
-            <span class="box" aria-hidden="true"></span>
-          </label>
-          <label class="cand b">
-            <input type="radio" name="choice" value="diagne" id="c-diagne">
-            <span class="mono" aria-hidden="true">DM</span>
-            <span class="cname">Diagne Sy Mbengue</span>
-            <span class="box" aria-hidden="true"></span>
-          </label>
-        </fieldset>
-        <label class="field" for="email">
-          2. Votre adresse email
-          <input type="email" id="email" autocomplete="email" inputmode="email" placeholder="nom@exemple.com">
-          <span class="hint">Un seul vote par adresse email. L'email n'est jamais affiché.</span>
-        </label>
-        <p class="fine">Un vote est définitif. Vous ne pourrez plus le modifier.</p>
-        <p id="msgStart" class="msg err" role="alert" hidden></p>
-        <div class="actions"><button type="submit" id="btnSend">Voter</button></div>
+<main>
+  <!-- ACCUEIL + COMPTE A REBOURS -->
+  <section class="hero" id="accueil">
+    <div class="hero-in">
+      <div class="hero-text">
+        <p class="eyebrow">Scrutin en ligne</p>
+        <h1>Banc bi <span>Tivaouane</span></h1>
+        <p class="lead">Choisissez entre <b>Pape Moussa Niang</b> et <b>Diagne Sy Mbengue</b>. Votre voix compte, le vote se fait en une minute depuis votre téléphone.</p>
+
+        <div class="count" id="countdown" role="timer" aria-live="off" aria-label="Compte à rebours jusqu'au 27 décembre">
+          <div class="cell"><b id="cdD">--</b><span>jours</span></div>
+          <div class="cell"><b id="cdH">--</b><span>heures</span></div>
+          <div class="cell"><b id="cdM">--</b><span>minutes</span></div>
+          <div class="cell"><b id="cdS">--</b><span>secondes</span></div>
+        </div>
+        <p class="count-note" id="cdNote">Jusqu'au 27 décembre 2026</p>
+
+        <div class="cta">
+          <a class="btn" href="#vote">Voter maintenant</a>
+          <a class="btn ghost-light" href="#comment">Comment voter</a>
+          <button class="btn ghost-light js-share" type="button">Partager</button>
+        </div>
       </div>
-    </form>
-
-    <div id="doneBox" class="done" hidden>
-      <strong>Vote enregistré</strong>
-      <p class="msg ok">Merci d'avoir voté. Les résultats se mettent à jour ci-dessous.</p>
+      <div class="hero-logo">
+        <img src="logo.jpg" alt="Logo Banc bi Tivaouane : un banc devant un cercle bleu orné d'une plante" width="320" height="320">
+      </div>
     </div>
-    <p id="alreadyMsg" class="msg err" hidden>Cette adresse email a déjà voté.</p>
-    <p id="closedMsg" class="msg err" hidden>Le vote est clos. Il n'est plus possible de voter.</p>
   </section>
 
-  <section class="panel" aria-labelledby="resTitle">
-    <h2 id="resTitle">Résultats en direct</h2>
-    <p class="step" id="loadNote">Chargement des résultats…</p>
-    <div class="bar" role="img" aria-label="Répartition des votes"><i class="sa" id="barA"></i><i class="sb" id="barB"></i></div>
-    <div class="rows">
-      <div class="row"><span class="n"><span class="sw a"></span>Pape Moussa Niang</span><span class="v"><span id="nA">0</span><small id="pA">0 %</small></span></div>
-      <div class="row"><span class="n"><span class="sw b"></span>Diagne Sy Mbengue</span><span class="v"><span id="nB">0</span><small id="pB">0 %</small></span></div>
+  <!-- ESPACE VOTE -->
+  <section class="block" id="vote" aria-labelledby="voteTitle">
+    <div class="block-head">
+      <p class="eyebrow">Espace vote</p>
+      <h2 id="voteTitle">Votre bulletin</h2>
+      <div class="status">
+        <span id="pill" class="pill"><span class="dot"></span><span id="pillText">Vote ouvert</span></span>
+        <span class="total"><b id="total">0</b> vote<span id="plural"></span></span>
+      </div>
     </div>
-    <p class="final" id="final" hidden></p>
-    <p class="fine" id="empty">Aucun vote enregistré pour l'instant.</p>
+
+    <div class="panel">
+      <form id="formStart" novalidate>
+        <div class="stack">
+          <fieldset class="choices">
+            <legend>1. Choisissez votre candidat</legend>
+            <label class="cand a">
+              <input type="radio" name="choice" value="pape" id="c-pape">
+              <img class="avatar" src="pape.jpg" alt="Photo de Pape Moussa Niang" width="64" height="64">
+              <span class="cname">Pape Moussa Niang</span>
+              <span class="box" aria-hidden="true"></span>
+            </label>
+            <label class="cand b">
+              <input type="radio" name="choice" value="diagne" id="c-diagne">
+              <span class="mono" aria-hidden="true">DM</span>
+              <span class="cname">Diagne Sy Mbengue</span>
+              <span class="box" aria-hidden="true"></span>
+            </label>
+          </fieldset>
+          <label class="field" for="phone">
+            2. Votre numéro de téléphone
+            <input type="tel" id="phone" autocomplete="tel" inputmode="tel" placeholder="77 123 45 67">
+            <span class="hint">Numéro sénégalais (70, 75, 76, 77 ou 78). Il n'est jamais affiché.</span>
+          </label>
+          <p class="fine">Un seul vote par numéro et par téléphone. Un vote est définitif, il ne peut plus être modifié.</p>
+          <p id="msgStart" class="msg err" role="alert" hidden></p>
+          <div class="actions"><button type="submit" id="btnSend" class="btn solid">Voter</button></div>
+        </div>
+      </form>
+
+      <div id="doneBox" class="done" hidden>
+        <strong>Vote enregistré</strong>
+        <p class="msg ok">Merci d'avoir voté. Les résultats se mettent à jour dans la section suivante.</p>
+        <p class="fine">Invitez vos proches à voter :</p>
+        <div class="share">
+          <button class="btn wa sm js-share" type="button">Partager sur WhatsApp</button>
+          <button class="btn line sm" id="copyBtn" type="button">Copier le lien</button>
+        </div>
+        <p class="copied" id="copied" role="status"></p>
+      </div>
+      <p id="alreadyMsg" class="msg err" hidden>Ce numéro a déjà voté.</p>
+      <p id="closedMsg" class="msg err" hidden>Le vote est clos. Il n'est plus possible de voter.</p>
+    </div>
   </section>
-</div>
+
+  <!-- RESULTATS -->
+  <section class="block alt" id="resultats" aria-labelledby="resTitle">
+    <div class="block-head">
+      <p class="eyebrow">En direct</p>
+      <h2 id="resTitle">Résultats</h2>
+      <span class="live">Mise à jour automatique</span>
+    </div>
+    <div class="panel">
+      <p class="step" id="loadNote">Chargement des résultats…</p>
+      <div class="bar" role="img" aria-label="Répartition des votes"><i class="sa" id="barA"></i><i class="sb" id="barB"></i></div>
+      <div class="rows">
+        <div class="row" id="rowA"><span class="n"><span class="sw a"></span>Pape Moussa Niang</span><span class="v"><span id="nA">0</span><small id="pA">0 %</small></span></div>
+        <div class="row" id="rowB"><span class="n"><span class="sw b"></span>Diagne Sy Mbengue</span><span class="v"><span id="nB">0</span><small id="pB">0 %</small></span></div>
+      </div>
+      <p class="final" id="final" hidden></p>
+      <p class="fine" id="empty">Aucun vote enregistré pour l'instant.</p>
+    </div>
+  </section>
+
+  <!-- COMMENT VOTER -->
+  <section class="block" id="comment" aria-labelledby="howTitle">
+    <div class="block-head">
+      <p class="eyebrow">En 3 étapes</p>
+      <h2 id="howTitle">Comment voter</h2>
+    </div>
+    <div class="how">
+      <ol>
+        <li><b>Choisissez</b> votre candidat dans l'espace vote.</li>
+        <li><b>Entrez</b> votre numéro de téléphone.</li>
+        <li><b>Validez</b> : votre vote est compté et les résultats se mettent à jour.</li>
+      </ol>
+      <p class="fine">Règles : un numéro ne vote qu'une fois, et un téléphone ne vote qu'une fois. Les résultats montrent seulement les totaux, jamais qui a voté pour qui.</p>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="foot-in">
+    <img src="logo.jpg" alt="" width="56" height="56">
+    <div>
+      <b>Banc bi Tivaouane</b>
+      <p>Vote en ligne 2026</p>
+    </div>
+    <a class="up" href="#top">Retour en haut</a>
+  </div>
+</footer>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.min.js"></script>
 <script src="config.js"></script>
 <script src="app.js"></script>
+<script src="countdown.js"></script>
+<script src="features.js"></script>
 </body>
 </html>

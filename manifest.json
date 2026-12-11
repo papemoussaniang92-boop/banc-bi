@@ -1,0 +1,13 @@
+{
+  "name": "Banc bi Tivaouane",
+  "short_name": "Banc bi",
+  "description": "Vote en ligne Banc bi Tivaouane",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#0e2a5a",
+  "theme_color": "#0e2a5a",
+  "lang": "fr",
+  "icons": [
+    { "src": "logo.jpg", "sizes": "480x480", "type": "image/jpeg", "purpose": "any" }
+  ]
+}

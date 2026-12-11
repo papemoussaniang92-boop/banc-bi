@@ -1,8 +1,11 @@
--- Banc bi : base de données du vote
--- À coller en entier dans Supabase > SQL Editor > Run
+-- Banc bi : base de données du vote (identification par numéro de téléphone)
+-- À coller en entier dans Supabase > Éditeur SQL > Courir
 
-create table if not exists public.votes (
-  email_key text primary key,       -- email normalisé : empêche de voter 2 fois avec des alias (a.b@gmail, ab+1@gmail...)
+drop table if exists public.votes cascade;
+
+create table public.votes (
+  phone_key text primary key,       -- numéro normalisé à 9 chiffres (ex. 771234567) : un numéro = un vote
+  device_id text not null unique,   -- identifiant de l'appareil (téléphone) : un appareil = un vote
   choice text not null check (choice in ('pape', 'diagne')),
   created_at timestamptz not null default now()
 );
@@ -13,47 +16,25 @@ create table if not exists public.settings (
 );
 insert into public.settings (id, is_open) values (1, true) on conflict (id) do nothing;
 
--- Personne ne peut lire ni écrire directement dans les votes : tout passe par les fonctions ci-dessous
+-- Personne ne peut lire ni écrire directement dans les tables : tout passe par les fonctions ci-dessous
 alter table public.votes enable row level security;
 alter table public.settings enable row level security;
 revoke all on public.votes from anon, authenticated;
 revoke all on public.settings from anon, authenticated;
 
--- Normalise un email (minuscules, retire les points et le +tag de Gmail)
-create or replace function public.normalize_email(e text) returns text
-language plpgsql immutable as $$
-declare
-  local_part text; domain_part text;
-begin
-  e := lower(trim(e));
-  local_part := split_part(e, '@', 1);
-  domain_part := split_part(e, '@', 2);
-  local_part := split_part(local_part, '+', 1);
-  if domain_part in ('gmail.com', 'googlemail.com') then
-    local_part := replace(local_part, '.', '');
-    domain_part := 'gmail.com';
-  end if;
-  return local_part || '@' || domain_part;
-end $$;
-
--- Enregistre le vote pour un email (1 seul vote par email, sans code de vérification)
-create or replace function public.cast_vote(p_email text, p_choice text) returns text
+-- Enregistre le vote pour un numéro de téléphone sénégalais (1 seul vote par numéro ET par appareil)
+create or replace function public.cast_vote(p_phone text, p_choice text, p_device text) returns text
 language plpgsql security definer set search_path = public as $$
 declare
   v_open boolean;
-  v_key text;
-  v_domain text;
+  v_digits text;
 begin
-  p_email := lower(trim(coalesce(p_email, '')));
-  if p_email !~ '^[^\s@]+@[^\s@]+\.[^\s@]{2,}$' or length(p_email) > 120 then
-    raise exception 'invalid_email';
+  v_digits := regexp_replace(coalesce(p_phone, ''), '\D', '', 'g');
+  if v_digits like '00221%' then v_digits := substr(v_digits, 6);
+  elsif v_digits like '221%' and length(v_digits) = 12 then v_digits := substr(v_digits, 4);
   end if;
-  v_domain := split_part(p_email, '@', 2);
-  -- emails jetables les plus courants
-  if v_domain in ('mailinator.com','yopmail.com','guerrillamail.com','10minutemail.com','tempmail.com',
-                  'temp-mail.org','trashmail.com','sharklasers.com','getnada.com','dispostable.com',
-                  'maildrop.cc','throwawaymail.com','fakeinbox.com','mailnesia.com') then
-    raise exception 'disposable_email';
+  if v_digits !~ '^7[05678][0-9]{7}$' then
+    raise exception 'invalid_phone';
   end if;
   select is_open into v_open from settings where id = 1;
   if not v_open then
@@ -62,9 +43,17 @@ begin
   if p_choice not in ('pape', 'diagne') then
     raise exception 'invalid_choice';
   end if;
-  v_key := normalize_email(p_email);
+  if p_device is null or length(p_device) < 16 or length(p_device) > 80 then
+    raise exception 'invalid_device';
+  end if;
+  if exists (select 1 from votes where phone_key = v_digits) then
+    raise exception 'already_voted';
+  end if;
+  if exists (select 1 from votes where device_id = p_device) then
+    raise exception 'device_already_voted';
+  end if;
   begin
-    insert into votes (email_key, choice) values (v_key, p_choice);
+    insert into votes (phone_key, device_id, choice) values (v_digits, p_device, p_choice);
   exception when unique_violation then
     raise exception 'already_voted';
   end;
@@ -81,5 +70,5 @@ language sql security definer set search_path = public as $$
   );
 $$;
 
-grant execute on function public.cast_vote(text, text) to anon, authenticated;
+grant execute on function public.cast_vote(text, text, text) to anon, authenticated;
 grant execute on function public.get_results() to anon, authenticated;

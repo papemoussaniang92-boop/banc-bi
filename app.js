@@ -14,7 +14,21 @@
   var isOpen = true, voted = false, lastTotal = 0, counts = { pape: 0, diagne: 0 };
   try { if (localStorage.getItem("bancbi-voted") === "1") voted = true; } catch (e) {}
 
-  function validEmail(v) { return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v); }
+  function validPhone(v) {
+    var d = String(v).replace(/\D/g, "");
+    if (d.indexOf("00221") === 0) d = d.slice(5);
+    else if (d.indexOf("221") === 0 && d.length === 12) d = d.slice(3);
+    return /^7[05678]\d{7}$/.test(d);
+  }
+  function deviceId() {
+    var id = null;
+    try { id = localStorage.getItem("bancbi-device"); } catch (e) {}
+    if (!id || id.length < 16) {
+      id = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : (Date.now().toString(36) + Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2));
+      try { localStorage.setItem("bancbi-device", id); } catch (e) {}
+    }
+    return id;
+  }
   function pct(n, t) { return t ? Math.round((n / t) * 1000) / 10 : 0; }
   function fmt(p) { return String(p).replace(".", ",") + " %"; }
 
@@ -36,6 +50,8 @@
     $("barA").style.width = (t ? (counts.pape / t) * 100 : 0) + "%";
     $("barB").style.width = (t ? (counts.diagne / t) * 100 : 0) + "%";
     show($("empty"), t === 0);
+    $("rowA").classList.toggle("lead", t > 0 && counts.pape > counts.diagne);
+    $("rowB").classList.toggle("lead", t > 0 && counts.diagne > counts.pape);
     $("pill").classList.toggle("closed", !isOpen);
     $("pillText").textContent = isOpen ? "Vote ouvert" : "Vote clos";
     var f = $("final");
@@ -62,18 +78,18 @@
   $("formStart").addEventListener("submit", function (e) {
     e.preventDefault();
     var c = (document.querySelector('input[name="choice"]:checked') || {}).value;
-    var m = $("email").value.trim().toLowerCase();
+    var m = $("phone").value.trim();
     if (!c) { say($("msgStart"), "Choisissez un candidat."); return; }
-    if (!validEmail(m)) { say($("msgStart"), "Entrez une adresse email valide."); return; }
+    if (!validPhone(m)) { say($("msgStart"), "Entrez un numéro sénégalais valide (ex. 77 123 45 67)."); return; }
     if (!sb) { say($("msgStart"), "Le site n'est pas encore configuré."); return; }
     say($("msgStart"), "");
     var btn = $("btnSend"); btn.disabled = true; btn.textContent = "Envoi du vote…";
-    sb.rpc("cast_vote", { p_email: m, p_choice: c }).then(function (r) {
+    sb.rpc("cast_vote", { p_phone: m, p_choice: c, p_device: deviceId() }).then(function (r) {
       if (r.error) {
         var msg = r.error.message || "";
-        if (/already_voted/.test(msg)) say($("msgStart"), "Cette adresse email a déjà voté.");
-        else if (/disposable_email/.test(msg)) say($("msgStart"), "Les adresses email jetables ne sont pas acceptées.");
-        else if (/invalid_email/.test(msg)) say($("msgStart"), "Entrez une adresse email valide.");
+        if (/device_already_voted/.test(msg)) say($("msgStart"), "Cet appareil a déjà voté.");
+        else if (/already_voted/.test(msg)) say($("msgStart"), "Ce numéro a déjà voté.");
+        else if (/invalid_phone/.test(msg)) say($("msgStart"), "Entrez un numéro sénégalais valide (ex. 77 123 45 67).");
         else if (/closed/.test(msg)) { isOpen = false; renderResults(); }
         else say($("msgStart"), "Le vote n'a pas pu être enregistré. Réessayez.");
         return;
@@ -81,6 +97,7 @@
       voted = true;
       try { localStorage.setItem("bancbi-voted", "1"); } catch (e) {}
       setStep(); loadResults();
+      if (window.bancbiCelebrate) window.bancbiCelebrate();
     }).then(function () { btn.disabled = false; btn.textContent = "Voter"; });
   });
 
